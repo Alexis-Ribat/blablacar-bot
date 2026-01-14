@@ -1,0 +1,41 @@
+Configuration
+
+The script relies on environment variables for security. Do not hardcode your credentials.VariableDescriptionEMAIL_USERYour Gmail address (Sender)EMAIL_PASSYour Google App Password (16 chars, no spaces)EMAIL_DESTDestination email address
+
+Installation & Usage (Synology NAS)Build the ImageSSH into your NAS and navigate to the project directory:Bashsudo docker build -t blablacar-bot .
+Run Manually (Test)Bashsudo docker run --rm \
+  -e EMAIL_USER="your_email@gmail.com" \
+  -e EMAIL_PASS="your_app_password" \
+  -e EMAIL_DEST="target_email@gmail.com" \
+  blablacar-bot
+Schedule TaskUse Synology Task Scheduler to run the container daily.User: rootScript:Bashdocker run --rm --network host \
+  -e EMAIL_USER="your_email@gmail.com" \
+  -e EMAIL_PASS="xxxx" \
+  -e EMAIL_DEST="your_email@gmail.com" \
+  blablacar-bot
+
+
+DisclaimerThis tool is for educational purposes only. Please respect BlaBlaCar's terms of service and do not spam requests.
+---
+
+### 4. Fichier `PROCEDURE.md`
+*(Extension .md)*
+
+```markdown
+# Maintenance Procedure (Synology NAS)
+
+This document outlines the steps to update and redeploy the BlaBlaCar Bot on the Synology NAS.
+
+## 1. Accessing the NAS
+Open a terminal (PowerShell or Putty) and connect via SSH:
+```bash
+ssh <your_admin_user>@<nas_ip_address>
+# Enter password
+2. Navigate to Project DirectoryGo to the folder where the Docker files are located:Bashcd /volume1/docker/blablacar
+3. Updating the CodeIf you need to modify main.py:Edit the file locally on your computer.Replace the file on the NAS (via copy-paste in SMB share \\NAS\docker\blablacar or using vim in SSH).4. Rebuilding the Docker ImageCrucial Step: Every time you change main.py or requirements.txt, you MUST rebuild the image for changes to take effect.Run the following command in SSH:Bashsudo docker build -t blablacar-bot .
+Wait for the process to complete successfully.5. VerificationTest the new build manually before waiting for the scheduled task:Bashsudo docker run --rm \
+  -e EMAIL_USER="your_email@gmail.com" \
+  -e EMAIL_PASS="your_google_app_password" \
+  -e EMAIL_DEST="your_email@gmail.com" \
+  blablacar-bot
+Check your email inbox for the result.6. Scheduling (DSM)If the build works:Log in to Synology DSM (Web Interface).Go to Control Panel > Task Scheduler.Select the BlaBlaCar Check task.Ensure the user is set to root.Run the task manually ("Run") to confirm final operation.
